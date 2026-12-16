@@ -1,0 +1,5 @@
+[tools]
+# Rust toolchain/target/components are pinned in rust-toolchain.toml.
+rust = "latest"
+"cargo:espflash" = "4.7.0"
+"cargo:probe-rs-tools" = "0.32.0"
