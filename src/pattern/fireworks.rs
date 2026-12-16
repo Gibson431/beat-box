@@ -13,8 +13,9 @@ const SLOTS: usize = 4;
 const SPEEDS: [f32; 4] = [1.0, 0.7, 0.4, 0.15];
 /// Hue shift per particle ring, so a burst has a little colour variety.
 const HUE_STEP: u8 = 12;
-/// Number of fading pixels behind a rocket's head.
-const TRAIL: usize = 4;
+/// How far back in time a rocket's trail reaches, in seconds. Longer than a frame so that the
+/// trail always overlaps where the head was last frame.
+const TRAIL_SECS: f32 = 0.15;
 
 /// Launches from either end of the strip, climbs to a random height, then bursts into
 /// deterministic particles that decelerate and fade. Each slot is respawned after its timeout.
@@ -119,12 +120,20 @@ impl<const N: usize> Pattern<N> for Fireworks {
             let el = (now_us - s.start_us) as f32 / 1e6;
 
             if el < s.flight {
-                // Rocket: decelerates as it climbs (ease-out), with a short fading trail.
-                for k in 0..TRAIL {
-                    let u = (el / s.flight - k as f32 * 0.025).max(0.0);
-                    let eased = 1.0 - (1.0 - u) * (1.0 - u);
-                    let pos = s.origin + (s.target - s.origin) * eased;
-                    add(&mut frame, pos, color(s.hue, 1.0 - k as f32 / TRAIL as f32));
+                // Rocket: decelerates as it climbs (ease-out). The trail is every pixel between
+                // where the head was `TRAIL_SECS` ago and where it is now, fading toward the tail.
+                let pos = |secs: f32| {
+                    let u = (secs / s.flight).max(0.0);
+                    s.origin + (s.target - s.origin) * (1.0 - (1.0 - u) * (1.0 - u))
+                };
+                let head = pos(el);
+                let tail = pos(el - TRAIL_SECS);
+                let dist = libm::fabsf(head - tail);
+                // Steps of at least one pixel, so no pixel is lit twice.
+                let steps = if dist < 1.0 { 0 } else { dist as usize };
+                for j in 0..=steps {
+                    let f = if steps == 0 { 1.0 } else { j as f32 / steps as f32 };
+                    add(&mut frame, tail + (head - tail) * f, color(s.hue, f * f));
                 }
             } else {
                 // Burst: particles slow to a stop at `life` and fade out.
