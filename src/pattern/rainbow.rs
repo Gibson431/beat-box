@@ -17,7 +17,11 @@ impl<const N: usize> Pattern<N> for Rainbow {
         for (i, px) in frame.iter_mut().enumerate() {
             let h = base + i as f32 / N as f32;
             let hue = h - libm::floorf(h);
-            *px = hsv2rgb(Hsv { hue: (hue * 255.0) as u8, sat: 255, val: 255 });
+            *px = hsv2rgb(Hsv {
+                hue: (hue * 255.0) as u8,
+                sat: 255,
+                val: 255,
+            });
         }
         frame
     }

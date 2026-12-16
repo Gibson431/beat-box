@@ -263,5 +263,7 @@ impl<const MAX_MA: u32> LedRunner<NUM_LEDS, MAX_MA> {
 
 #[embassy_executor::task]
 async fn task(spi: SPI2<'static>, dma: DMA_CH0<'static>, pin: GPIO2<'static>) {
-    LedRunner::<NUM_LEDS, MAX_CURRENT_MA>::new(spi, dma, pin).run().await
+    LedRunner::<NUM_LEDS, MAX_CURRENT_MA>::new(spi, dma, pin)
+        .run()
+        .await
 }

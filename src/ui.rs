@@ -13,9 +13,9 @@ use core::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
 
 use core::fmt::{Debug, Display};
 
-use edge_http::io::server::{Connection, Handler, Server};
-use edge_http::io::Error;
 use edge_http::Method;
+use edge_http::io::Error;
+use edge_http::io::server::{Connection, Handler, Server};
 use edge_nal::{TcpBind, TcpSplit, UdpBind};
 use edge_nal_embassy::{Tcp, TcpBuffers, Udp, UdpBuffers};
 use embassy_executor::Spawner;
@@ -94,13 +94,12 @@ async fn dhcp_task(stack: Stack<'static>) {
 
     let mut gw = [GATEWAY];
     let options = edge_dhcp::server::ServerOptions::new(GATEWAY, Some(&mut gw));
-    let mut server = edge_dhcp::server::Server::<_, 8>::new(
-        || Instant::now().as_secs(),
-        GATEWAY,
-    );
+    let mut server = edge_dhcp::server::Server::<_, 8>::new(|| Instant::now().as_secs(), GATEWAY);
     let mut buf = [0u8; 1024];
     loop {
-        if let Err(e) = edge_dhcp::io::server::run(&mut server, &options, &mut socket, &mut buf).await {
+        if let Err(e) =
+            edge_dhcp::io::server::run(&mut server, &options, &mut socket, &mut buf).await
+        {
             println!("dhcp error: {e:?}");
         }
     }
@@ -141,7 +140,9 @@ impl Handler for Router {
             (Method::Get, "/") => send(conn, "text/html", INDEX_HTML).await,
             (Method::Get, "/style.css") => send(conn, "text/css", STYLE_CSS).await,
             (Method::Get, "/app.js") => send(conn, "text/javascript", APP_JS).await,
-            (Method::Get, "/pattern") => send(conn, "text/plain", pattern::current().as_bytes()).await,
+            (Method::Get, "/pattern") => {
+                send(conn, "text/plain", pattern::current().as_bytes()).await
+            }
             (Method::Get, "/patterns") => send_pattern_list(conn).await,
             (Method::Post, path) if path.starts_with("/pattern/") => {
                 if pattern::select(&path["/pattern/".len()..]) {

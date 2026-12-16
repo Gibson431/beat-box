@@ -3,3 +3,4 @@
 rust = "latest"
 "cargo:espflash" = "4.7.0"
 "cargo:probe-rs-tools" = "0.32.0"
+pre-commit = "latest"

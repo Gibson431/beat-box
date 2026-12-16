@@ -28,7 +28,12 @@ async fn main(spawner: Spawner) -> ! {
     ui::start(spawner, peripherals.WIFI);
 
     spawner.spawn(heartbeat().unwrap());
-    leds::start(spawner, peripherals.SPI2, peripherals.DMA_CH0, peripherals.GPIO2);
+    leds::start(
+        spawner,
+        peripherals.SPI2,
+        peripherals.DMA_CH0,
+        peripherals.GPIO2,
+    );
 
     loop {
         Timer::after(Duration::from_secs(10)).await;
@@ -44,4 +49,3 @@ async fn heartbeat() {
         Timer::after(Duration::from_secs(1)).await;
     }
 }
-

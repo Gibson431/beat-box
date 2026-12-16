@@ -39,7 +39,10 @@ struct Slot {
 
 impl Fireworks {
     pub fn new(seed: u32) -> Self {
-        Self { rng: seed | 1, slots: [Slot::default(); SLOTS] }
+        Self {
+            rng: seed | 1,
+            slots: [Slot::default(); SLOTS],
+        }
     }
 
     /// xorshift32.
@@ -62,7 +65,11 @@ impl Fireworks {
         let last = (n - 1) as f32;
         let from_left = self.next() & 1 == 0;
         let reach = self.range(0.25, 0.6) * last;
-        let (origin, target) = if from_left { (0.0, reach) } else { (last, last - reach) };
+        let (origin, target) = if from_left {
+            (0.0, reach)
+        } else {
+            (last, last - reach)
+        };
         let delay = self.range(0.1, 1.5);
         self.slots[slot] = Slot {
             start_us: now_us + (delay * 1e6) as u64,
@@ -95,7 +102,11 @@ fn add(frame: &mut [RGB8], pos: f32, color: RGB8) {
 }
 
 fn color(hue: u8, level: f32) -> RGB8 {
-    hsv2rgb(Hsv { hue, sat: 255, val: (level.clamp(0.0, 1.0) * 255.0) as u8 })
+    hsv2rgb(Hsv {
+        hue,
+        sat: 255,
+        val: (level.clamp(0.0, 1.0) * 255.0) as u8,
+    })
 }
 
 impl<const N: usize> Pattern<N> for Fireworks {
@@ -132,7 +143,11 @@ impl<const N: usize> Pattern<N> for Fireworks {
                 // Steps of at least one pixel, so no pixel is lit twice.
                 let steps = if dist < 1.0 { 0 } else { dist as usize };
                 for j in 0..=steps {
-                    let f = if steps == 0 { 1.0 } else { j as f32 / steps as f32 };
+                    let f = if steps == 0 {
+                        1.0
+                    } else {
+                        j as f32 / steps as f32
+                    };
                     add(&mut frame, tail + (head - tail) * f, color(s.hue, f * f));
                 }
             } else {
