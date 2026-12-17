@@ -97,3 +97,9 @@ pub fn select(name: &str) -> bool {
 pub fn current() -> &'static str {
     NAMES[CURRENT.load(Ordering::Relaxed)]
 }
+
+/// Activates the next pattern in [`NAMES`], wrapping around.
+pub fn next() {
+    let i = (CURRENT.load(Ordering::Relaxed) + 1) % NAMES.len();
+    select(NAMES[i]);
+}

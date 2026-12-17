@@ -5,6 +5,7 @@ use embassy_executor::Spawner;
 use embassy_time::{Duration, Timer};
 use esp_backtrace as _;
 use esp_hal::clock::CpuClock;
+use esp_hal::gpio::{Input, InputConfig, Pull};
 use esp_hal::timer::timg::TimerGroup;
 use esp_println::println;
 
@@ -27,13 +28,20 @@ async fn main(spawner: Spawner) -> ! {
 
     ui::start(spawner, peripherals.WIFI);
 
-    spawner.spawn(heartbeat().unwrap());
+    // spawner.spawn(heartbeat().unwrap());
     leds::start(
         spawner,
         peripherals.SPI2,
         peripherals.DMA_CH0,
         peripherals.GPIO2,
     );
+
+    // Board USER KEY is XIAO D3 (GPIO5 on ESP32-C3), active-low with an on-board pull-up.
+    let button = Input::new(
+        peripherals.GPIO5,
+        InputConfig::default().with_pull(Pull::Up),
+    );
+    spawner.spawn(button_task(button).unwrap());
 
     loop {
         Timer::after(Duration::from_secs(10)).await;
@@ -47,5 +55,20 @@ async fn heartbeat() {
         println!("tick {n}");
         n = n.wrapping_add(1);
         Timer::after(Duration::from_secs(1)).await;
+    }
+}
+
+#[embassy_executor::task]
+async fn button_task(mut button: Input<'static>) {
+    loop {
+        button.wait_for_falling_edge().await;
+        Timer::after(Duration::from_millis(30)).await;
+        if !button.is_low() {
+            continue;
+        }
+        pattern::next();
+        println!("pattern {}", pattern::current());
+        button.wait_for_high().await;
+        Timer::after(Duration::from_millis(30)).await;
     }
 }
