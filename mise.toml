@@ -1,6 +1,5 @@
 [tools]
-# Rust toolchain/target/components are pinned in rust-toolchain.toml.
-rust = "latest"
+rust = { version = "latest", components = "rust-src", targets = "riscv32imc-unknown-none-elf" }
 "cargo:espflash" = "4.7.0"
 "cargo:probe-rs-tools" = "0.32.0"
 pre-commit = "latest"
