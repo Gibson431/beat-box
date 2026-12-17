@@ -16,11 +16,13 @@ use smart_leds::RGB8;
 
 use crate::leds::{self, Frame, NUM_LEDS};
 
+mod christmas;
 mod fireworks;
 mod pulse;
 mod rainbow;
 mod solid;
 
+pub use christmas::Christmas;
 pub use fireworks::Fireworks;
 pub use pulse::Pulse;
 pub use rainbow::Rainbow;
@@ -55,7 +57,8 @@ pub fn raised_sine(phase: f32) -> f32 {
 }
 
 /// Names of the patterns that [`select`] accepts, in the order the UI lists them.
-pub const NAMES: &[&str] = &["fireworks", "rainbow", "pulse", "solid"];
+pub const NAMES: &[&str] = &["christmas", "candycane", "rainbow", "fireworks"];
+// pub const NAMES: &[&str] = &["rainbow", "fireworks", "pulse", "solid"];
 
 /// Index into [`NAMES`] of the pattern last activated by [`select`].
 static CURRENT: AtomicUsize = AtomicUsize::new(0);
@@ -81,6 +84,8 @@ pub fn select(name: &str) -> bool {
         }),
         "solid" => leds::set_pattern(Solid(ORANGE)),
         "fireworks" => leds::set_pattern(Fireworks::default()),
+        "christmas" => leds::set_pattern(Christmas::classic(Duration::from_millis(500))),
+        "candycane" => leds::set_pattern(Christmas::candy_cane(Duration::from_millis(125))),
         _ => return false,
     }
     let index = NAMES.iter().position(|n| *n == name).unwrap_or(0);
