@@ -25,7 +25,7 @@ use crate::pattern::Pattern;
 extern crate alloc;
 
 /// The board's strip length; the default `N` for [`LedRunner`], [`Frame`] and [`Pattern`].
-pub const NUM_LEDS: usize = 200;
+pub const NUM_LEDS: usize = 290;
 /// One colour per LED: what a [`Pattern`] produces.
 pub type Frame<const N: usize = NUM_LEDS> = [RGB8; N];
 
@@ -84,10 +84,8 @@ const BYTES_PER_LED: usize = 9;
 const RESET_BYTES: usize = 20;
 
 /// Starts the LED task on `SPI2` + `DMA_CH0`, with data out on GPIO2 (XIAO D0).
-///
-/// Shows the default `pulse` pattern until another is selected.
 pub fn start(spawner: Spawner, spi: SPI2<'static>, dma: DMA_CH0<'static>, pin: GPIO2<'static>) {
-    crate::pattern::select("fireworks");
+    crate::pattern::select(crate::pattern::NAMES[0]);
     spawner.spawn(task(spi, dma, pin).unwrap());
 }
 
